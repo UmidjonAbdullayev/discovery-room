@@ -149,26 +149,11 @@
     <div id="loginEmb"></div>
     <div class="kicker">Teacher only</div>
     <h1>The Discovery Room</h1>
-    <p>Sign in with your teacher account to see your students' portraits.</p>
-    <input class="in" type="email" id="email" placeholder="Email" autocomplete="username" required>
-    <input class="in" type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+    <p>Enter the teacher passcode to see your students' portraits.</p>
+    <input class="in" type="password" id="password" placeholder="Passcode" autocomplete="current-password" inputmode="text" required style="text-align:center;font-size:20px;letter-spacing:.3em">
     <div class="form-err" id="loginErr"></div>
-    <button class="btn btn-gold" style="width:100%" id="loginBtn" type="submit">Sign in</button>
-    <button type="button" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px" id="forgotBtn">First time here or forgot your password?</button>
+    <button class="btn btn-gold" style="width:100%" id="loginBtn" type="submit">Open dashboard</button>
     <p style="margin:16px 0 0;font-size:12.5px;color:var(--dim)">Students: your page is <a href="../">the student room</a>.</p>
-  </form>
-</section>
-
-<!-- Set password (after following the email link) -->
-<section id="setpw" hidden style="min-height:100vh;display:grid;place-items:center;padding:20px;position:relative;z-index:1">
-  <form class="login-box glass" id="pwForm">
-    <div class="kicker">Teacher only</div>
-    <h1>Choose your password</h1>
-    <p>Pick a password for your teacher account (at least 8 characters).</p>
-    <input class="in" type="password" id="newPw" placeholder="New password" autocomplete="new-password" minlength="8" required>
-    <input class="in" type="password" id="newPw2" placeholder="Repeat password" autocomplete="new-password" minlength="8" required>
-    <div class="form-err" id="pwErr"></div>
-    <button class="btn btn-gold" style="width:100%" id="pwBtn" type="submit">Save password</button>
   </form>
 </section>
 
@@ -179,7 +164,7 @@
     <div class="hright">
       <span class="live" id="live"><i></i><span id="liveTxt">Connecting…</span></span>
       <button class="btn btn-ghost btn-sm" id="refreshBtn">Refresh</button>
-      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Lock</button>
     </div>
   </header>
 
@@ -252,9 +237,11 @@
   const D = window.Discovery, CFG = window.DR_CONFIG;
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dr-teacher-auth' } });
+  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const CODE_KEY = 'dr-teacher-code';
+  let code = null; try { code = sessionStorage.getItem(CODE_KEY); } catch (e) {}
 
-  let rows = [], settings = { class_target: null }, selected = new Set(), channel = null, freshIds = new Set();
+  let rows = [], settings = { class_target: null }, selected = new Set(), poller = null, freshIds = new Set();
 
   // sky
   (function () { let h = ''; for (let i = 0; i < 60; i++) h += `<i class="${Math.random() > .85 ? 'g' : ''}" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*4).toFixed(2)}s"></i>`; $('#sky').innerHTML = h; $('#rvSky').innerHTML = '<div class="sky" style="position:absolute">' + h + h + '</div>'; })();
@@ -264,90 +251,61 @@
   function color(p) { return (D.RESULTS[p] || {}).color || '#e9c46a'; }
   function emblem(p) { return (D.RESULTS[p] || {}).emblem || 'star'; }
   function when(ts) { const d = new Date(ts); return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  const badCode = e => e && (e.code === '28P01' || /invalid passcode/i.test(e.message || ''));
 
-  // ---------- auth ----------
+  // ---------- access ----------
   async function boot() {
-    const { data } = await sb.auth.getSession();
-    if (!data.session) return showLogin();
-    const { data: ok, error } = await sb.rpc('dr_is_teacher');
-    if (error || !ok) {
-      await sb.auth.signOut();
-      return showLogin(error ? 'Could not verify your account. Please try again.' : 'This account is not on the teacher list.');
-    }
+    if (!code) return showLogin();
+    const { data, error } = await sb.rpc('dr_teacher_login', { p_code: code });
+    if (error) { lock(); return showLogin(badCode(error) ? 'Wrong passcode.' : 'Could not connect. Check your internet and try again.'); }
+    settings.class_target = data && data.class_target;
     $('#login').hidden = true; $('#app').hidden = false;
-    await Promise.all([loadRows(), loadSettings()]);
-    render(); subscribe(); drawQR();
+    await loadRows(); render(); drawQR(); startPolling();
   }
-  function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent = msg || ''; }
+  function showLogin(msg) { stopPolling(); $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent = msg || ''; setTimeout(() => $('#password').focus(), 50); }
+  function lock() { code = null; try { sessionStorage.removeItem(CODE_KEY); } catch (e) {} }
   $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = $('#loginBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Signing in…'; $('#loginErr').textContent = '';
-    const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#password').value });
-    btn.disabled = false; btn.textContent = 'Sign in';
-    if (error) { $('#loginErr').textContent = error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message; return; }
-    $('#password').value = ''; boot();
+    const btn = $('#loginBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Checking…'; $('#loginErr').textContent = '';
+    code = $('#password').value.trim();
+    try { sessionStorage.setItem(CODE_KEY, code); } catch (err) {}
+    await boot();
+    btn.disabled = false; btn.textContent = 'Open dashboard'; $('#password').value = '';
   });
-  $('#forgotBtn').addEventListener('click', async () => {
-    const email = $('#email').value.trim();
-    if (!email) { $('#loginErr').textContent = 'Type your teacher email above first.'; $('#email').focus(); return; }
-    const btn = $('#forgotBtn'); btn.disabled = true;
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-    btn.disabled = false;
-    $('#loginErr').style.color = error ? '' : 'var(--ok)';
-    $('#loginErr').textContent = error ? error.message : 'Check your inbox for a link to set your password.';
-  });
-  $('#pwForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const a = $('#newPw').value, b = $('#newPw2').value;
-    if (a.length < 8) { $('#pwErr').textContent = 'Use at least 8 characters.'; return; }
-    if (a !== b) { $('#pwErr').textContent = 'The two passwords do not match.'; return; }
-    const btn = $('#pwBtn'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Saving…';
-    const { error } = await sb.auth.updateUser({ password: a });
-    btn.disabled = false; btn.textContent = 'Save password';
-    if (error) { $('#pwErr').textContent = error.message; return; }
-    $('#newPw').value = $('#newPw2').value = ''; $('#setpw').hidden = true;
-    history.replaceState(null, '', location.pathname); toast('Password saved'); boot();
-  });
-  $('#logoutBtn').addEventListener('click', async () => { if (channel) sb.removeChannel(channel); await sb.auth.signOut(); rows = []; selected.clear(); showLogin(); });
+  $('#logoutBtn').addEventListener('click', () => { lock(); rows = []; selected.clear(); showLogin(); });
 
   // ---------- data ----------
-  async function loadRows() {
-    const { data, error } = await sb.from('dr_submissions').select('*').order('created_at', { ascending: false }).limit(1000);
-    if (error) { toast('Could not load submissions: ' + error.message, true); return; }
-    rows = data || [];
+  async function loadRows(silent) {
+    const { data, error } = await sb.rpc('dr_teacher_list', { p_code: code });
+    if (error) {
+      if (badCode(error)) { lock(); showLogin('Please enter the passcode again.'); }
+      else if (!silent) toast('Could not load submissions: ' + error.message, true);
+      setLive(false); return false;
+    }
+    const before = new Set(rows.map(r => r.id)), first = rows.length === 0 && !loadRows.done;
+    const incoming = data || [];
+    if (!first) incoming.forEach(r => { if (!before.has(r.id)) { freshIds.add(r.id); toast(`✨ ${r.full_name} is ${r.personality}`); } });
+    loadRows.done = true;
+    rows = incoming; setLive(true); return true;
   }
-  async function loadSettings() {
-    const { data } = await sb.from('dr_settings').select('class_target').eq('id', 1).maybeSingle();
-    settings = data || { class_target: null };
+  function setLive(on) { $('#live').classList.toggle('on', on); $('#liveTxt').textContent = on ? 'Live' : 'Reconnecting…'; }
+  function startPolling() {
+    stopPolling();
+    poller = setInterval(async () => {
+      if (document.hidden) return;
+      const sig = rows.map(r => r.id + (r.revealed ? 1 : 0)).join();
+      if (await loadRows(true)) { if (sig !== rows.map(r => r.id + (r.revealed ? 1 : 0)).join()) render(); }
+    }, 4000);
   }
-  $('#refreshBtn').addEventListener('click', async () => { await Promise.all([loadRows(), loadSettings()]); render(); toast('Updated'); });
+  function stopPolling() { if (poller) clearInterval(poller); poller = null; }
+  $('#refreshBtn').addEventListener('click', async () => { if (await loadRows()) { render(); toast('Updated'); } });
   $('#targetSave').addEventListener('click', async () => {
     const v = parseInt($('#targetIn').value, 10);
     const val = Number.isFinite(v) && v > 0 ? Math.min(v, 500) : null;
-    const { error } = await sb.from('dr_settings').update({ class_target: val, updated_at: new Date().toISOString() }).eq('id', 1);
+    const { error } = await sb.rpc('dr_teacher_set_target', { p_code: code, p_target: val });
     if (error) return toast('Could not save: ' + error.message, true);
     settings.class_target = val; render(); toast(val ? `Class size set to ${val}` : 'Class size cleared');
   });
-
-  function subscribe() {
-    if (channel) sb.removeChannel(channel);
-    channel = sb.channel('dr-submissions')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dr_submissions' }, p => {
-        if (rows.some(r => r.id === p.new.id)) return;
-        rows.unshift(p.new); freshIds.add(p.new.id); render();
-        toast(`✨ ${p.new.full_name} is ${p.new.personality}`);
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dr_submissions' }, p => {
-        const i = rows.findIndex(r => r.id === p.new.id); if (i >= 0) { rows[i] = Object.assign(rows[i], p.new); render(); }
-      })
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'dr_submissions' }, p => {
-        rows = rows.filter(r => r.id !== (p.old && p.old.id)); render();
-      })
-      .subscribe(status => {
-        const on = status === 'SUBSCRIBED';
-        $('#live').classList.toggle('on', on); $('#liveTxt').textContent = on ? 'Live' : (status === 'CLOSED' ? 'Offline' : 'Reconnecting…');
-      });
-  }
 
   // ---------- render ----------
   function filtered() {
@@ -452,7 +410,7 @@
     $('#dToggle').onclick = async () => { await setRevealed(r, !r.revealed); openProfile(r.id); };
     $('#dDelete').onclick = async () => {
       if (!confirm(`Delete ${r.full_name}'s portrait permanently? This cannot be undone.`)) return;
-      const { error } = await sb.from('dr_submissions').delete().eq('id', r.id);
+      const { error } = await sb.rpc('dr_teacher_delete', { p_code: code, p_id: r.id });
       if (error) return toast('Could not delete: ' + error.message, true);
       rows = rows.filter(x => x.id !== r.id); selected.delete(r.id); closeProfile(); render(); toast('Submission deleted');
     };
@@ -460,7 +418,7 @@
   function closeProfile() { $('#drawer').classList.remove('show'); $('#drawerBg').classList.remove('show'); }
   $('#drawerBg').addEventListener('click', closeProfile);
   async function setRevealed(r, val) {
-    const { error } = await sb.from('dr_submissions').update({ revealed: val }).eq('id', r.id);
+    const { error } = await sb.rpc('dr_teacher_set_revealed', { p_code: code, p_id: r.id, p_value: val });
     if (error) { toast('Could not update: ' + error.message, true); return; }
     r.revealed = val; render();
   }
@@ -551,13 +509,7 @@
     catch (e) { const t = document.createElement('textarea'); t.value = CFG.publicUrl; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Link copied'); }
   });
 
-  let recovering = /type=recovery/.test(location.hash);
-  sb.auth.onAuthStateChange(ev => {
-    if (ev === 'SIGNED_OUT') showLogin();
-    if (ev === 'PASSWORD_RECOVERY') { recovering = true; $('#login').hidden = true; $('#app').hidden = true; $('#setpw').hidden = false; }
-  });
-  if (recovering) { $('#login').hidden = true; $('#setpw').hidden = false; }
-  else boot().catch(e => { console.error(e); showLogin('Could not connect. Check your internet and refresh.'); });
+  boot().catch(e => { console.error(e); showLogin('Could not connect. Check your internet and refresh.'); });
 })();
 </script>
 </body>
