@@ -7,7 +7,7 @@
 <title>Teacher Dashboard · The Discovery Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/theme.css?v=4">
+<link rel="stylesheet" href="../css/theme.css?v=5">
 <style>
   body { min-height: 100vh; }
   .wrap { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 22px 22px 60px; }
@@ -129,11 +129,11 @@
   #reveal.s2 .rv-desc { opacity: 1; transform: none; }
   #reveal.s2 .rv-quote { opacity: 1; }
   #reveal.show ~ .toast { display: none; }
-  .rv-ui { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; opacity: .35; transition: opacity .3s; }
+  .rv-ui { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; opacity: .35; transition: opacity .3s; }
   .rv-ui:hover { opacity: 1; }
-  .rv-exit { position: absolute; top: 18px; right: 20px; opacity: .5; }
+  .rv-exit { position: absolute; z-index: 6; top: 18px; right: 20px; opacity: .75; }
   .rv-exit:hover { opacity: 1; }
-  .rv-hint { position: absolute; top: 22px; left: 24px; color: var(--dim); font-size: 13px; }
+  .rv-hint { position: absolute; z-index: 5; pointer-events: none; top: 22px; left: 24px; color: var(--dim); font-size: 13px; }
   .drum { font-family: var(--serif); font-style: italic; color: #ddd6ff; font-size: clamp(20px, 2.2vw, 40px); margin-top: 4vh; animation: breathe 1.6s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .4; } }
   #reveal.s1 .drum { display: none; }
@@ -226,11 +226,11 @@
 <canvas class="confetti" id="confetti"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../vendor/supabase.js?v=4"></script>
-<script src="../vendor/qrcode.js?v=4"></script>
-<script src="../js/config.js?v=4"></script>
-<script src="../js/discovery.js?v=4"></script>
-<script src="../js/card.js?v=4"></script>
+<script src="../vendor/supabase.js?v=5"></script>
+<script src="../vendor/qrcode.js?v=5"></script>
+<script src="../js/config.js?v=5"></script>
+<script src="../js/discovery.js?v=5"></script>
+<script src="../js/card.js?v=5"></script>
 <script>
 (function () {
   'use strict';
@@ -457,7 +457,7 @@
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
   }
   $('#rvStage').addEventListener('click', advance);
-  $('#rvExit').addEventListener('click', exitReveal);
+  $('#rvExit').addEventListener('click', e => { e.stopPropagation(); exitReveal(); });
   $('#rvPrev').addEventListener('click', e => { e.stopPropagation(); if (rvIdx > 0) { rvIdx--; drawReveal(); } });
   $('#rvNext').addEventListener('click', e => { e.stopPropagation(); if (rvIdx < rvList.length - 1) { rvIdx++; drawReveal(); } });
   document.addEventListener('keydown', e => {
