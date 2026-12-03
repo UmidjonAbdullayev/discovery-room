@@ -1,6 +1,6 @@
 # The Discovery Room
 
-A personality discovery game for the first lesson of the SAT Club. Students scan a QR code, answer six questions, get a personal portrait card and submit it. The teacher watches portraits arrive live and reveals them to the class.
+A personality discovery game for the first SAT lesson. Students scan a QR code, answer six questions, get a personal portrait card and submit it. The teacher watches portraits arrive live and reveals them to the class.
 
 - **Student page:** `index.html` (https://umidjonabdullayev.github.io/discovery-room/)
 - **Teacher dashboard:** `teacher/` (https://umidjonabdullayev.github.io/discovery-room/teacher/)
