@@ -8,107 +8,77 @@
     'Imaginative', 'Observant', 'Adventurous', 'Determined', 'Empathetic', 'Independent'];
 
   // Each answer gives 2 points to one trait and 1 point to another.
-  // Across the 24 answers every trait appears exactly twice as the 2-point trait
-  // and exactly twice as the 1-point trait, so every result is equally reachable.
+  // Across the 12 answers every trait is the 2-point trait exactly once and the
+  // 1-point trait exactly once, so every result is equally reachable.
   const QUESTIONS = [
     {
-      id: 'q1', scene: 'library', kicker: 'Chapter I · The Hidden Door',
-      text: 'A door you have never noticed appears in your school corridor. Behind it is a silent library where the books slowly rearrange themselves. What do you do first?',
+      id: 'q1', scene: 'library', kicker: 'Question 1 · The Secret Door',
+      text: 'A secret door appears in your school. What do you do?',
       answers: [
-        { id: 'a', icon: 'feather', text: 'Follow the one book that keeps sliding away from you', points: { Curious: 2, Adventurous: 1 } },
-        { id: 'b', icon: 'eye', text: 'Stand still and watch until you understand how the books move', points: { Observant: 2, Analytical: 1 } },
-        { id: 'c', icon: 'quill', text: 'Find an empty book and start writing your own story in it', points: { Imaginative: 2, Creative: 1 } },
-        { id: 'd', icon: 'people', text: 'Run back and bring your friends, because this is too good to keep to yourself', points: { Empathetic: 2, Strategic: 1 } }
+        { id: 'a', icon: 'compass', text: 'Walk straight in', points: { Adventurous: 2, Independent: 1 } },
+        { id: 'b', icon: 'eye', text: 'Study it carefully first', points: { Observant: 2, Analytical: 1 } },
+        { id: 'c', icon: 'moon', text: 'Imagine what is inside', points: { Imaginative: 2, Curious: 1 } },
+        { id: 'd', icon: 'people', text: 'Call your friends', points: { Empathetic: 2, Strategic: 1 } }
       ]
     },
     {
-      id: 'q2', scene: 'bridge', kicker: 'Chapter II · The 30-Minute Trial',
-      text: 'Your team must build a bridge out of spaghetti that can hold a textbook. You have 30 minutes and your teammates are already arguing. What is your first move?',
+      id: 'q2', scene: 'bridge', kicker: 'Question 2 · The 30-Minute Task',
+      text: 'Your team has 30 minutes to solve a hard task. You…',
       answers: [
-        { id: 'a', icon: 'hourglass', text: 'Stop the arguing, split the jobs and start a timer', points: { Strategic: 2, Ambitious: 1 } },
-        { id: 'b', icon: 'scales', text: 'Test a few small pieces to see what actually holds weight', points: { Analytical: 2, Observant: 1 } },
-        { id: 'c', icon: 'spark', text: 'Suggest a strange design that nobody else would think of', points: { Creative: 2, Imaginative: 1 } },
-        { id: 'd', icon: 'hammer', text: 'Say nothing and start building. The others will follow', points: { Independent: 2, Determined: 1 } }
+        { id: 'a', icon: 'hourglass', text: 'Make the plan', points: { Strategic: 2, Ambitious: 1 } },
+        { id: 'b', icon: 'scales', text: 'Test ideas quickly', points: { Analytical: 2, Resilient: 1 } },
+        { id: 'c', icon: 'spark', text: 'Suggest a crazy idea', points: { Creative: 2, Imaginative: 1 } },
+        { id: 'd', icon: 'heart', text: 'Keep everyone going', points: { Determined: 2, Empathetic: 1 } }
       ]
     },
     {
-      id: 'q3', scene: 'city', kicker: 'Chapter III · The Free Day',
-      text: 'You wake up to a day with no homework, no plans and an unlimited metro card. Where does the day take you?',
+      id: 'q3', scene: 'app', kicker: 'Question 3 · The Superpower',
+      text: 'Pick one superpower.',
       answers: [
-        { id: 'a', icon: 'compass', text: 'A part of the city you have never seen, with no map', points: { Adventurous: 2, Curious: 1 } },
-        { id: 'b', icon: 'palette', text: 'Home, making something just for fun: a drawing, a song, a gadget', points: { Creative: 2, Independent: 1 } },
-        { id: 'c', icon: 'heart', text: 'A friend\'s place, to help with something that has been stressing them', points: { Empathetic: 2, Resilient: 1 } },
-        { id: 'd', icon: 'target', text: 'Working on a personal goal you have been chasing for weeks', points: { Determined: 2, Ambitious: 1 } }
-      ]
-    },
-    {
-      id: 'q4', scene: 'board', kicker: 'Chapter IV · The Unsolved Problem',
-      text: 'Your teacher writes a problem on the board and says: "Nobody has solved this in ten years." What happens in your head?',
-      answers: [
-        { id: 'a', icon: 'flame', text: '"Challenge accepted." You will keep trying until something breaks', points: { Determined: 2, Resilient: 1 } },
-        { id: 'b', icon: 'blocks', text: 'You cut it into smaller pieces and attack the easiest one first', points: { Analytical: 2, Strategic: 1 } },
-        { id: 'c', icon: 'key', text: 'You want to know why it is unsolved and who tried before you', points: { Curious: 2, Observant: 1 } },
-        { id: 'd', icon: 'moon', text: 'You picture the problem from a completely different angle', points: { Imaginative: 2, Curious: 1 } }
-      ]
-    },
-    {
-      id: 'q5', scene: 'app', kicker: 'Chapter V · The Strange App',
-      text: 'A mysterious app offers to download one ability straight into your brain. You can only choose one. Which do you pick?',
-      answers: [
-        { id: 'a', icon: 'globe', text: 'Speak every language on Earth and feel at home anywhere', points: { Adventurous: 2, Empathetic: 1 } },
-        { id: 'b', icon: 'chess', text: 'Read any situation and predict the next five moves', points: { Strategic: 2, Empathetic: 1 } },
-        { id: 'c', icon: 'shield', text: 'Never feel tired or discouraged, no matter what', points: { Resilient: 2, Determined: 1 } },
-        { id: 'd', icon: 'crown', text: 'Build a world-famous company before you turn 25', points: { Ambitious: 2, Independent: 1 } }
-      ]
-    },
-    {
-      id: 'q6', scene: 'headline', kicker: 'Chapter VI · The Headline',
-      text: 'Ten years from now, a newspaper writes about you. Which headline would make you proudest?',
-      answers: [
-        { id: 'a', icon: 'lens', text: '"Student spots a hidden pattern in 100-year-old data"', points: { Observant: 2, Analytical: 1 } },
-        { id: 'b', icon: 'sun', text: '"Young explorer crosses the desert on a solar-powered bike"', points: { Resilient: 2, Adventurous: 1 } },
-        { id: 'c', icon: 'rocket', text: '"Young founder\'s idea goes global"', points: { Ambitious: 2, Imaginative: 1 } },
-        { id: 'd', icon: 'star', text: '"Teen builds a popular app alone, with zero help"', points: { Independent: 2, Creative: 1 } }
+        { id: 'a', icon: 'shield', text: 'Never give up', points: { Resilient: 2, Determined: 1 } },
+        { id: 'b', icon: 'key', text: 'Know the answer to any question', points: { Curious: 2, Observant: 1 } },
+        { id: 'c', icon: 'star', text: 'Master any skill on your own', points: { Independent: 2, Creative: 1 } },
+        { id: 'd', icon: 'rocket', text: 'Build a world-famous company', points: { Ambitious: 2, Adventurous: 1 } }
       ]
     }
   ];
 
   const RESULTS = {
     Creative: { title: 'The Spark Maker', color: '#ff8a5b', emblem: 'spark',
-      lines: ['{name}, you see raw material where other people see a finished thing.', 'You are happiest when you are making something that did not exist before, and your ideas give energy to everyone around you.'],
+      lines: ['{name}, you turn ideas into things that never existed before.'],
       quote: ['You can\'t use up creativity. The more you use, the more you have.', 'Maya Angelou'] },
     Analytical: { title: 'The Code Reader', color: '#5bc8ff', emblem: 'hex',
-      lines: ['{name}, you like to know how things really work, not just how they look.', 'You break big problems into clear pieces and trust evidence over noise, and that calm logic is a superpower in any exam room.'],
+      lines: ['{name}, you love finding out how things really work.'],
       quote: ['Without data, you\'re just another person with an opinion.', 'W. Edwards Deming'] },
     Curious: { title: 'The Question Seeker', color: '#b48cff', emblem: 'key',
-      lines: ['{name}, every answer you find seems to open three new questions, and you love that.', 'Your curiosity keeps you learning long after others have stopped, and it is the engine behind every great discovery.'],
+      lines: ['{name}, every answer you find opens a new question.'],
       quote: ['I have no special talents. I am only passionately curious.', 'Albert Einstein'] },
     Ambitious: { title: 'The Summit Chaser', color: '#ffd166', emblem: 'mountain',
-      lines: ['{name}, you do not just dream big; you can already picture the view from the top.', 'You set high goals and pull other people upward with you, and with a little patience very few doors will stay closed.'],
+      lines: ['{name}, you aim high and pull others up with you.'],
       quote: ['The future belongs to those who believe in the beauty of their dreams.', 'Eleanor Roosevelt'] },
     Strategic: { title: 'The Chess Master', color: '#4fd1a5', emblem: 'compassrose',
-      lines: ['{name}, you think a few moves ahead while everyone else is still reacting.', 'You turn chaos into a plan, and people naturally look to you when time is short and the stakes are high.'],
+      lines: ['{name}, you think a few moves ahead of everyone else.'],
       quote: ['Plans are nothing; planning is everything.', 'Dwight D. Eisenhower'] },
     Resilient: { title: 'The Unbreakable Flame', color: '#ff6b6b', emblem: 'flame',
-      lines: ['{name}, setbacks do not stop you; they only change your route.', 'You recover, learn and come back stronger, and that steady strength is exactly what turns a hard year into a great result.'],
+      lines: ['{name}, setbacks never stop you; they only change your route.'],
       quote: ['Our greatest glory is not in never falling, but in rising every time we fall.', 'Confucius'] },
     Imaginative: { title: 'The Dream Architect', color: '#c78bff', emblem: 'moon',
-      lines: ['{name}, your mind builds whole worlds that nobody else can see yet.', 'You look at problems from unexpected angles, and that ability to imagine what could be is where every invention begins.'],
+      lines: ['{name}, your mind builds worlds nobody else can see yet.'],
       quote: ['Imagination is the beginning of creation.', 'George Bernard Shaw'] },
     Observant: { title: 'The Silent Detective', color: '#7fd8e8', emblem: 'eye',
-      lines: ['{name}, you notice the small details that everyone else walks past.', 'You read rooms, patterns and people with quiet precision, and in a test full of tricky wording, that sharp eye is pure gold.'],
+      lines: ['{name}, you notice the small details others miss.'],
       quote: ['You see, but you do not observe.', 'Arthur Conan Doyle'] },
     Adventurous: { title: 'The Horizon Hunter', color: '#5be0a0', emblem: 'compass',
-      lines: ['{name}, the unknown does not scare you; it invites you.', 'You say yes to new places, new people and new challenges, and your courage makes every journey bigger than the map.'],
+      lines: ['{name}, the unknown does not scare you; it invites you.'],
       quote: ['Life is either a daring adventure or nothing at all.', 'Helen Keller'] },
     Determined: { title: 'The Iron Will', color: '#ff9f43', emblem: 'bolt',
-      lines: ['{name}, once you decide something, it is as good as done.', 'You keep going when it gets boring, hard or slow, and that persistence beats raw talent again and again.'],
+      lines: ['{name}, once you decide something, it is as good as done.'],
       quote: ['It always seems impossible until it\'s done.', 'Nelson Mandela'] },
     Empathetic: { title: 'The Heart Reader', color: '#ff7eb6', emblem: 'heart',
-      lines: ['{name}, you understand how people feel, often before they say a word.', 'You make others feel seen and supported, and teams quietly become stronger and kinder because you are in them.'],
+      lines: ['{name}, you understand how people feel before they say it.'],
       quote: ['No one has ever become poor by giving.', 'Anne Frank'] },
     Independent: { title: 'The Lone Star', color: '#9fb4ff', emblem: 'star',
-      lines: ['{name}, you trust your own judgement and walk your own path.', 'You do not need a crowd to start something, and your self-reliance lets you learn fast and own every win.'],
+      lines: ['{name}, you trust yourself and walk your own path.'],
       quote: ['Be yourself; everyone else is already taken.', 'Oscar Wilde'] }
   };
 
@@ -125,10 +95,14 @@
         if (pts === 2) primaryHits[trait] += 1;
       }
     });
-    // Tie-breaks (deterministic): more points > more 2-point hits > scored later in the quiz > fixed list order.
+    // Tie-breaks (deterministic): more points > more 2-point hits > a fixed choice based on the answer pattern,
+    // so ties are spread evenly over the traits instead of always favouring the same ones.
     const ranked = TRAITS.slice().sort((a, b) =>
-      (scores[b] - scores[a]) || (primaryHits[b] - primaryHits[a]) || (lastHit[b] - lastHit[a]) ||
-      (TRAITS.indexOf(a) - TRAITS.indexOf(b)));
+      (scores[b] - scores[a]) || (primaryHits[b] - primaryHits[a]) || (TRAITS.indexOf(a) - TRAITS.indexOf(b)));
+    const top = ranked.filter(t => scores[t] === scores[ranked[0]] && primaryHits[t] === primaryHits[ranked[0]]);
+    const key = QUESTIONS.reduce((k, q, i) => k + 'abcd'.indexOf(answers[q.id] || 'a') * Math.pow(4, i), 0);
+    const pick = top[key % top.length];
+    ranked.splice(ranked.indexOf(pick), 1); ranked.unshift(pick);
     return { trait: ranked[0], runnerUp: ranked[1], scores };
   }
 
@@ -138,11 +112,7 @@
     const { trait, runnerUp, scores } = score(answers);
     const r = RESULTS[trait];
     const name = firstName(identity.full_name);
-    let desc = r.lines.map(l => l.replace('{name}', name)).join(' ');
-    const ru = runnerUp.toLowerCase(), an = /^[aeiou]/.test(ru) ? 'an' : 'a';
-    desc += identity.favorite_subject
-      ? ` Add ${an} ${ru} streak and a love of ${identity.favorite_subject.trim()}, and you bring something rare to this room.`
-      : ` With ${an} ${ru} streak on top, you bring something rare to this room.`;
+    const desc = r.lines.map(l => l.replace('{name}', name)).join(' ');
     return {
       personality: trait, personality_title: r.title, description: desc,
       quote: r.quote[0], quote_author: r.quote[1], color: r.color, emblem: r.emblem,
