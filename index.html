@@ -8,7 +8,7 @@
 <meta name="description" content="Every mind has its own story. Let's discover yours.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css?v=3">
+<link rel="stylesheet" href="css/theme.css?v=4">
 <style>
   main { position: relative; z-index: 1; min-height: 100svh; display: flex; flex-direction: column; }
   .screen { display: none; flex: 1; flex-direction: column; align-items: center; padding: 28px 20px 40px; width: 100%; max-width: 640px; margin: 0 auto; }
@@ -220,23 +220,33 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript>Please enable JavaScript to enter The Discovery Room.</noscript>
 
-<script src="vendor/supabase.js?v=3"></script>
-<script src="js/config.js?v=3"></script>
-<script src="js/discovery.js?v=3"></script>
-<script src="js/art.js?v=3"></script>
-<script src="js/card.js?v=3"></script>
+<script src="vendor/supabase.js?v=4"></script>
+<script src="js/config.js?v=4"></script>
+<script src="js/discovery.js?v=4"></script>
+<script src="js/art.js?v=4"></script>
+<script src="js/card.js?v=4"></script>
 <script>
 (function () {
   'use strict';
   const D = window.Discovery, A = window.Art, CFG = window.DR_CONFIG;
   const $ = s => document.querySelector(s);
-  const STORE = 'dr_state_v1';
+  const STORE = 'dr_state_v2';
   let sb = null;
   try { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } }); } catch (e) { console.error(e); }
 
   // ---------- state ----------
   let state = load() || { identity: null, answers: {}, q: 0, submissionId: null, submitted: false, result: null };
-  function load() { try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; } }
+  function load() {
+    try {
+      const st = JSON.parse(localStorage.getItem(STORE));
+      if (!st) return null;
+      const ids = D.QUESTIONS.map(q => q.id);
+      st.answers = Object.fromEntries(Object.entries(st.answers || {}).filter(([k]) => ids.includes(k)));
+      if (!(st.q >= 0 && st.q < ids.length)) st.q = 0;
+      return st;
+    } catch (e) { return null; }
+  }
+  try { localStorage.removeItem('dr_state_v1'); } catch (e) {}
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
 
   // ---------- sky ----------
@@ -287,7 +297,7 @@
     state.identity = idn;
     if (changed && state.submitted) { state.submitted = false; state.submissionId = null; }
     save();
-    renderQ(state.q || 0, true); show('quiz');
+    renderQ(Math.min(state.q || 0, D.QUESTIONS.length - 1), true); show('quiz');
   });
 
   // ---------- quiz ----------
