@@ -27,3 +27,10 @@ Without the passcode, nobody can read submissions: there is no select permission
 ## Changing the public URL
 
 Edit `publicUrl` in `js/config.js`. The dashboard's QR code uses it.
+
+## SAT Insider probability quiz
+
+- **Quiz:** `sat-quiz/` (https://umidjonabdullayev.github.io/discovery-room/sat-quiz/)
+- 34 questions from College Panda chapter 24, each with the formula it needs and a worked solution.
+- Scores go to the Supabase table `sat_scores` (one row per finished exercise). The view `sat_leaderboard` shows each name's best Exercise 1 and Exercise 2 score.
+- Row Level Security: anyone can read scores and add new ones; nobody can change or delete them with the public key. To remove a row, use the Supabase dashboard.

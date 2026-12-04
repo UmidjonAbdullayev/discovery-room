@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>SAT Insider Probability Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clean study app, bright and confident.
+   IDEA: an exam answer sheet turned into a friendly app: white page, red for attention, blue for action.
+   PICTURE: the live question card is the main thing on screen.
+   COLOUR and TYPE: white, slate ink, blue #2563eb for actions and progress, red #e11d48 for highlights and the brand; Inter.
+   LAYOUT: quiz left, leaderboard right on desktop; on phones, tabs switch between them and the action button sits at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1120);--surf:light-dark(#f5f7fb,#111a2e);--card:light-dark(#ffffff,#131d33);--ink:light-dark(#0f172a,#e8edf7);--mute:light-dark(#64748b,#94a3b8);--line:light-dark(#e5e9f0,#24304a);--blue:light-dark(#2563eb,#5b8cff);--blueSoft:light-dark(#eef3ff,#16264a);--red:light-dark(#e11d48,#ff5c7f);--redSoft:light-dark(#fff0f3,#3a1422);--ok:light-dark(#16a34a,#4ade80);--okSoft:light-dark(#ecfdf3,#0f2e1c);--brand:var(--blue);--paper:var(--card)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surf);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;letter-spacing:-.02em}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .15em;font-size:.95em}.fr>i{font-style:normal;padding:0 .2em}.fr>i:first-child{border-bottom:1.5px solid currentColor}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo svg{width:32px;height:32px;color:var(--red)}
+.logo b{color:var(--red)}
+.top .pill{margin-left:auto;font-size:13px;font-weight:600;color:var(--blue);background:var(--blueSoft);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.tabs{display:none;max-width:1200px;margin:0 auto;padding:0 12px 10px;gap:6px}
+.tabs button{flex:1;border:0;background:var(--surf);border-radius:10px;padding:10px;font-weight:600;font-size:15px;color:var(--mute);min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:960px){.tabs{display:flex}.top .pill{display:none}}
+</style>
+<header class="top">
+  <div class="in">
+    <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon fill="currentColor" points="50.0,0.0 52.7,19.1 58.7,0.8 58.0,20.1 67.1,3.0 63.1,21.9 75.0,6.7 67.8,24.6 82.1,11.7 71.9,28.1 88.3,17.9 75.4,32.2 93.3,25.0 78.1,36.9 97.0,32.9 79.9,42.0 99.2,41.3 80.9,47.3 100.0,50.0 80.9,52.7 99.2,58.7 79.9,58.0 97.0,67.1 78.1,63.1 93.3,75.0 75.4,67.8 88.3,82.1 71.9,71.9 82.1,88.3 67.8,75.4 75.0,93.3 63.1,78.1 67.1,97.0 58.0,79.9 58.7,99.2 52.7,80.9 50.0,100.0 47.3,80.9 41.3,99.2 42.0,79.9 32.9,97.0 36.9,78.1 25.0,93.3 32.2,75.4 17.9,88.3 28.1,71.9 11.7,82.1 24.6,67.8 6.7,75.0 21.9,63.1 3.0,67.1 20.1,58.0 0.8,58.7 19.1,52.7 0.0,50.0 19.1,47.3 0.8,41.3 20.1,42.0 3.0,32.9 21.9,36.9 6.7,25.0 24.6,32.2 11.7,17.9 28.1,28.1 17.9,11.7 32.2,24.6 25.0,6.7 36.9,21.9 32.9,3.0 42.0,20.1 41.3,0.8 47.3,19.1"/></svg><span>SAT <b>Insider</b></span></div>
+    <span class="pill">Probability · Chapter 24</span>
+  </div>
+  <div class="tabs" role="tablist"><button role="tab" id="tPractice" aria-selected="true">Practice</button><button role="tab" id="tBoard" aria-selected="false">Leaderboard</button></div>
+</header>
+
+<style>
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr);padding:16px 12px 32px}body[data-tab=practice] .board{display:none}body[data-tab=board] .main{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3.4vw,32px);box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 32px -20px rgba(15,23,42,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:700;font-size:16px;min-height:48px;transition:transform .1s,opacity .15s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.red{background:var(--red)}
+.btn.ghost{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.btn[hidden]{display:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.field{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:50px;transition:border-color .15s}
+.field:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px var(--blueSoft)}
+.lbl{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+</style>
+<main class="wrap">
+<div class="main">
+
+<style>
+.kicker{display:inline-block;background:var(--redSoft);color:var(--red);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:12px}
+#start h1{font-size:clamp(30px,5vw,44px);font-weight:800}
+#start h1 span{color:var(--blue)}
+#start .lead{color:var(--mute);margin:10px 0 22px;max-width:56ch;font-size:17px}
+.feats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 24px;padding:0;list-style:none;font-size:14px;font-weight:500}
+.feats li{display:flex;align-items:center;gap:6px}
+.feats li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.feats li:nth-child(2)::before{background:var(--red)}
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 22px}
+@media(max-width:600px){.sets{grid-template-columns:minmax(0,1fr)}}
+.set{position:relative;border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:16px;text-align:left;min-height:56px;transition:border-color .15s,background .15s}
+.set .n{font-size:28px;font-weight:800;line-height:1;color:var(--blue)}
+.set[data-set=ex2] .n{color:var(--red)}
+.set b{display:block;margin-top:6px;font-size:16px}
+.set span{color:var(--mute);font-size:13px}
+.set[aria-pressed=true]{border-color:var(--blue);background:var(--blueSoft)}
+.set[aria-pressed=true]::after{content:"✓";position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+@media(max-width:600px){.set{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.set .n{grid-row:span 2;width:44px}.set b{margin:0}}
+#go{width:100%;font-size:17px;min-height:54px}
+.err{color:var(--red);font-size:14px;margin:6px 0 0;min-height:1em}
+</style>
+<section id="start" class="card">
+  <span class="kicker">College Panda · Chapter 24</span>
+  <h1>Probability <span>practice</span></h1>
+  <p class="lead">34 real SAT-style questions. Every one comes with the formula you need, and you see a full solution right after you answer.</p>
+  <ul class="feats"><li>Formula for every question</li><li>Step-by-step solutions</li><li>Club leaderboard</li></ul>
+  <label class="lbl" for="nm">Your name</label>
+  <input id="nm" class="field" maxlength="32" autocomplete="name" enterkeyhint="go" placeholder="e.g. Kamola Yusupova">
+  <p class="err" id="nmErr"></p>
+  <div class="sets" role="group" aria-label="Choose a question set">
+    <button class="set" data-set="ex1" aria-pressed="true"><span class="n">17</span><b>Exercise 1</b><span>Basics and tables</span></button>
+    <button class="set" data-set="ex2" aria-pressed="false"><span class="n">17</span><b>Exercise 2</b><span>Harder mix</span></button>
+    <button class="set" data-set="all" aria-pressed="false"><span class="n">34</span><b>Full set</b><span>Everything</span></button>
+  </div>
+  <button id="go" class="btn">Start quiz →</button>
+</section>
+
+<style>
+#quiz{display:none;padding-bottom:0}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.qtag{font-weight:700;font-size:14px;color:var(--blue);background:var(--blueSoft);border-radius:8px;padding:4px 10px}
+.tally{display:flex;gap:6px;font-size:13px;font-weight:700}
+.tally span{padding:4px 10px;border-radius:8px}
+.tally .g{background:var(--okSoft);color:var(--ok)}.tally .r{background:var(--redSoft);color:var(--red)}
+.bar{height:8px;background:var(--surf);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:99px;transition:width .35s ease}
+.qcount{font-size:13px;color:var(--mute);font-weight:600}
+.tbl{border-collapse:separate;border-spacing:0;margin:0 0 16px;font-size:15px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tbl tr:last-child>*{border-bottom:0}
+.tbl thead th{background:var(--surf);font-size:13px;color:var(--mute);font-weight:600}
+.tbl tbody th{font-weight:600;text-align:left}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.tbl caption{caption-side:top;text-align:left;font-weight:600;font-size:14px;padding-bottom:6px;color:var(--mute)}
+.fig{max-width:300px;margin:0 0 14px}.fig svg{width:100%;height:auto;display:block}.fig small{color:var(--mute);font-size:13px}
+.qtext{font-size:18px;line-height:1.6;margin:0 0 18px;max-width:66ch}
+@media(max-width:600px){.qtext{font-size:17px}.tbl{font-size:14px}.tbl th,.tbl td{padding:7px 9px}}
+.formula{border:1.5px solid var(--blueSoft);background:var(--blueSoft);border-radius:14px;margin:0 0 18px;overflow:hidden}
+.formula summary{display:flex;align-items:center;gap:8px;padding:12px 16px;font-weight:700;color:var(--blue);cursor:pointer;min-height:48px;list-style:none}
+.formula summary::-webkit-details-marker{display:none}
+.formula summary svg{width:18px;height:18px;flex:none}
+.formula summary::after{content:"Show";margin-left:auto;font-size:13px;font-weight:600;opacity:.8}
+.formula[open] summary::after{content:"Hide"}
+.formula dl{margin:0;padding:0 16px 14px;display:grid;gap:10px}
+.formula dl>div{background:var(--card);border-radius:10px;padding:10px 12px}
+.formula dt{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.formula dd{margin:0;font-size:17px;font-weight:500}
+.choices{display:grid;gap:10px;margin:0 0 18px}
+.ch{display:flex;align-items:center;gap:14px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;min-height:58px;font-size:17px;transition:border-color .12s,background .12s}
+@media(hover:hover){.ch:hover:not(:disabled){border-color:var(--blue)}}
+.ch .k{flex:none;width:32px;height:32px;border-radius:9px;background:var(--surf);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--mute)}
+.ch[aria-pressed=true]{border-color:var(--blue);background:var(--blueSoft)}
+.ch[aria-pressed=true] .k{background:var(--blue);color:#fff}
+.ch.right{border-color:var(--ok);background:var(--okSoft)}.ch.right .k{background:var(--ok);color:#fff}
+.ch.wrong{border-color:var(--red);background:var(--redSoft)}.ch.wrong .k{background:var(--red);color:#fff}
+.ch:disabled{cursor:default}
+.gi .field{max-width:260px;font-size:18px;font-weight:600}
+.gi p{margin:6px 0 18px;color:var(--mute);font-size:13px}
+.gi .field.right{border-color:var(--ok);background:var(--okSoft)}.gi .field.wrong{border-color:var(--red);background:var(--redSoft)}
+.fb{display:none;border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.fb.ok{display:block;background:var(--okSoft)}.fb.no{display:block;background:var(--redSoft)}
+.fb h3{font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--red)}
+.fb p{margin:0;line-height:1.8}
+.act{position:sticky;bottom:0;margin:0 calc(-1*clamp(18px,3.4vw,32px));padding:14px clamp(18px,3.4vw,32px);background:var(--card);border-top:1px solid var(--line);border-radius:0 0 20px 20px;display:flex;gap:10px;align-items:center;z-index:5}
+.act .sp{flex:1}
+.act .btn.main{min-width:170px}
+.kbd{font-size:12px;color:var(--mute)}
+@media(max-width:600px){.act{padding-bottom:max(14px,env(safe-area-inset-bottom))}.act .btn.main{flex:1;min-width:0}.kbd{display:none}.act .ghost{padding:12px 14px}}
+</style>
+<section id="quiz" class="card" aria-live="polite">
+  <div class="qtop"><span class="qtag" id="qtag"></span><span class="tally"><span class="g" id="tg">✓ 0</span><span class="r" id="tr">✗ 0</span></span></div>
+  <div class="qcount" id="qcount"></div>
+  <div class="bar"><i id="barFill" style="width:0"></i></div>
+  <div id="qbody"></div>
+  <details class="formula" id="fbox" open><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Formula you need</summary><dl id="fl"></dl></details>
+  <div id="ans"></div>
+  <div class="fb" id="fb"></div>
+  <div class="act"><button class="btn ghost" id="quit">Exit</button><span class="sp"><span class="kbd" id="kbd">Tip: press A–D, then Enter</span></span><button class="btn main" id="check">Check answer</button><button class="btn main" id="next" hidden>Next →</button></div>
+</section>
+
+<style>
+#done{display:none}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;margin-bottom:22px}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--surf) 0);display:grid;place-items:center}
+.ring div{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.ring b{font-size:34px;font-weight:800;line-height:1;color:var(--ink)}#scoreD{font-size:13px;color:var(--mute);font-weight:600}
+#done h2{font-size:clamp(24px,4vw,32px);font-weight:800}
+#msg{color:var(--mute);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.stats div{background:var(--surf);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:24px;font-weight:800}
+.stats span{font-size:13px;color:var(--mute)}
+.stats .s1 b{color:var(--ok)}.stats .s2 b{color:var(--red)}.stats .s3 b{color:var(--blue)}
+.rev h3{font-size:16px;margin-bottom:4px}.rev p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-bottom:8px}
+.chips button{height:44px;border-radius:10px;border:0;font-weight:700;font-size:14px;color:#fff}
+.chips .ok{background:var(--ok)}.chips .no{background:var(--red)}
+.exl{font-size:12px;font-weight:700;color:var(--mute);margin:10px 0 6px}
+#saveMsg{font-size:14px;margin:16px 0;padding:10px 14px;border-radius:12px;background:var(--blueSoft);color:var(--blue);font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1;min-width:160px}
+</style>
+<section id="done" class="card">
+  <div class="res"><div class="ring" id="ring"><div><span><b id="scoreN">0</b><br><span id="scoreD">of 17</span></span></div></div><div><h2 id="headline"></h2><p id="msg"></p></div></div>
+  <div class="stats"><div class="s1"><b id="stOk">0</b><span>Correct</span></div><div class="s2"><b id="stNo">0</b><span>Missed</span></div><div class="s3"><b id="stPct">0%</b><span>Accuracy</span></div></div>
+  <div class="rev"><h3>Review your answers</h3><p>Tap any number to see the question and its solution.</p><div id="chips"></div></div>
+  <p id="saveMsg"></p>
+  <div class="row"><button class="btn" id="again">Try again</button><button class="btn ghost" id="other">Choose another set</button></div>
+</section>
+</div>
+
+<style>
+.board{position:sticky;top:84px}
+@media(max-width:960px){.board{position:static}}
+.board h2{font-size:22px;font-weight:800;display:flex;align-items:center;gap:8px}
+.board h2 i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px var(--redSoft)}
+.board .sub{color:var(--mute);font-size:13px;margin:4px 0 14px}
+.lb{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.lb li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:var(--surf)}
+.lb .rk{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--card);color:var(--mute)}
+.lb li:nth-child(1) .rk{background:var(--red);color:#fff}
+.lb li:nth-child(2) .rk{background:var(--blue);color:#fff}
+.lb li:nth-child(3) .rk{background:var(--ink);color:var(--bg)}
+.lb .nm{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .sp{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.lb .tot{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
+.lb .tot small{font-size:12px;color:var(--mute);font-weight:600}
+.lb li.me{background:var(--blueSoft);outline:2px solid var(--blue)}
+.lb li.me .nm{color:var(--blue)}
+#lbNote{font-size:12px;color:var(--mute);margin:12px 0 0}
+</style>
+<aside class="card board">
+  <h2><i></i>Leaderboard</h2>
+  <p class="sub">Best Exercise 1 + best Exercise 2, out of 34</p>
+  <ol class="lb" id="lb"></ol>
+  <p id="lbNote">Loading live scores…</p>
+</aside>
+</main>
+
+<script src="../vendor/supabase.js?v=5"></script>
+<script>
+{
+const F={
+ basic:['Basic probability','P = {target outcomes|total outcomes}'],
+ table:['Reading a table','P = {# in target group (inside the group you pick from)|# in the group you pick from}'],
+ count:['Working backwards','# in group = P × total'],
+ comp:['Complement ("not")','P(not A) = 1 − P(A)'],
+ or:['"Or" with no overlap','P(A or B) = P(A) + P(B)'],
+ cond:['Conditional ("given that")','P(A | B) = {# that are both A and B|# that are B}'],
+ indep:['Independent events','Earlier results don’t change the next one: P(one face) = {1|# of sides}'],
+ pct:['Percents add to 100%','missing % = 100% − (sum of the others)'],
+ weighted:['Percent of a group','count = percent × group size'],
+ geo:['Geometric probability','P = {target area|total area}'],
+ circle:['Area of a circle','A = πr²'],
+ tri:['Area of a triangle','A = ½ × base × height'],
+ rect:['Area of a rectangle','A = length × width'],
+ range:['Counting whole numbers','# from a to b (inclusive) = b − a + 1'],
+ mult:['Multiples of k in a range','# from a to b = ⌊b ÷ k⌋ − ⌊(a − 1) ÷ k⌋']
+};
+const fig={
+ ring:`<div class="fig"><svg viewBox="0 0 220 200" role="img" aria-label="Two circles with the same center; the ring between them is shaded"><circle cx="100" cy="100" r="90" fill="var(--brand)" opacity=".8"/><circle cx="100" cy="100" r="58" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="100" cy="100" r="90" fill="none" stroke="var(--ink)" stroke-width="1.5"/><line x1="100" y1="100" x2="158" y2="100" stroke="var(--ink)" stroke-width="1.5"/><text x="129" y="94" font-size="13" text-anchor="middle" fill="var(--ink)">4 in</text><line x1="100" y1="100" x2="100" y2="10" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="106" y="32" font-size="13" fill="#fff">6 in</text><circle cx="100" cy="100" r="2.5" fill="var(--ink)"/></svg><small>Figure not drawn to scale.</small></div>`,
+ rect:`<div class="fig"><svg viewBox="0 0 330 240" role="img" aria-label="A 10 by 7 rectangle; an unshaded triangle runs from the bottom-left corner, 3 cm up the left side, to the top-right corner"><rect x="50" y="20" width="240" height="168" fill="var(--brand)" opacity=".8"/><polygon points="50,188 50,116 290,20" fill="var(--paper)"/><rect x="50" y="20" width="240" height="168" fill="none" stroke="var(--ink)" stroke-width="1.5"/><polygon points="50,188 50,116 290,20" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="170" y="214" font-size="14" text-anchor="middle" fill="var(--ink)">10 cm</text><text x="300" y="108" font-size="14" fill="var(--ink)">7 cm</text><text x="8" y="157" font-size="14" fill="var(--ink)">3 cm</text></svg><small>Figure not drawn to scale.</small></div>`
+};
+const Q=[
+// ---------- Exercise 1 ----------
+{ex:1,n:1,q:'A box contains a total of 80 cookies. A cookie is to be selected at random from the box. If the probability that a chocolate chip cookie will be selected is 0.45, how many chocolate chip cookies are in the box?',num:36,show:'36',fm:['count'],sol:'Chocolate chip cookies = 0.45 × 80 = <b>36</b>.'},
+{ex:1,n:2,q:'The table summarizes the distribution of color and size for 450 shirts. If one of these shirts is selected at random, what is the probability of selecting a gray shirt? (Express your answer as a decimal or fraction, not as a percent.)',t:{h:['','Small','Medium','Large','Total'],r:[['Gray',55,80,30,165],['Navy',45,70,20,135],['Black',50,65,35,150],['Total',150,215,85,450]]},num:11/30,show:'11/30, .3666 or .3667',fm:['table'],sol:'Gray shirts: 165. All shirts: 450.<br>P = {165|450} = <b>{11|30}</b> ≈ 0.3667'},
+{ex:1,n:3,q:'In a display case, there are 11 gold, 30 silver, 17 platinum, and 6 titanium rings. If one of these rings is selected at random, what is the probability of selecting a ring that is neither silver nor titanium?',ch:['{17|64}','{7|16}','{9|16}','{7|9}'],a:1,fm:['basic','comp'],sol:'Total rings: 11 + 30 + 17 + 6 = 64.<br>Neither silver nor titanium means gold or platinum: 11 + 17 = 28.<br>P = {28|64} = <b>{7|16}</b>'},
+{ex:1,n:4,q:'The table shows the distribution of sunglass lenses in a box by type and shape. If one of these lenses is selected at random, what is the probability of selecting a round photochromic lens?',t:{h:['','Photochromic','Polarized'],r:[['Rectangular',9,7],['Round',5,6]]},ch:['{5|9}','{5|11}','{5|14}','{5|27}'],a:3,fm:['basic'],sol:'Total lenses: 9 + 7 + 5 + 6 = 27. Round photochromic: 5.<br>P = <b>{5|27}</b>'},
+{ex:1,n:5,q:'A car manufacturer produces cars in red, blue, black, white, and silver. The incomplete table shows the percentage of cars it produces in each color. If a car produced by the manufacturer is selected at random, what is the probability of selecting a red or silver car?',t:{h:['Color','Red','Blue','Black','White','Silver'],r:[['Percent','20%','33%','10%','14%','?']]},ch:['23%','33%','37%','43%'],a:3,fm:['pct','or'],sol:'Silver = 100% − (20 + 33 + 10 + 14)% = 23%.<br>Red or silver = 20% + 23% = <b>43%</b>'},
+{ex:1,n:6,q:'A fair die has 12 sides each labeled with a number from 1 through 12, with a different number on each side. Two students each roll this die once. The first student rolls a 3. What is the probability that the second student also rolls a 3?',ch:['{1|4}','{3|4}','{1|12}','{1|144}'],a:2,fm:['indep'],sol:'The first roll has already happened and doesn’t affect the second. The second student has 1 way out of 12: <b>{1|12}</b>.<br>Trap: {1|144} is the chance of <i>both</i> rolling a 3 before anyone has rolled.'},
+{ex:1,n:7,q:'The table shows the distribution by type and ink color of pens stored in a bin. Based on the table, what fraction of the ballpoint pens stored in the bin have red ink?',t:{h:['Type','Ink color','Number of pens'],r:[['Ballpoint','Blue',67],['Ballpoint','Black',112],['Ballpoint','Red',41],['Ballpoint','Green',93],['Felt-tip','Blue',24],['Felt-tip','Black',136],['Felt-tip','Red',58]]},ch:['{41|531}','{41|313}','{41|272}','{58|313}'],a:1,fm:['table'],sol:'Group = ballpoint pens only: 67 + 112 + 41 + 93 = 313. Red ballpoint: 41.<br>Fraction = <b>{41|313}</b>'},
+{ex:1,n:8,q:'A whole number greater than 10 but less than 20 will be selected at random. What is the probability that the selected number will be even?',ch:['{4|8}','{4|9}','{6|9}','{4|10}'],a:1,fm:['range','basic'],sol:'Numbers 11 to 19: 19 − 11 + 1 = 9 numbers. Even ones: 12, 14, 16, 18 → 4.<br>P = <b>{4|9}</b>'},
+{ex:1,n:9,q:'The table shows the distribution of driving violations recorded by a local police department by type and vehicle. Based on the table, what fraction of the recorded stop sign violations were committed by truck drivers?',t:{cap:'Violation type',h:['','Speeding','Stop sign','Parking','Total'],r:[['Truck',68,39,17,124],['Car',83,51,26,160],['Total',151,90,43,284]]},ch:['{39|284}','{39|124}','{39|90}','{51|90}'],a:2,fm:['table'],sol:'Group = stop sign violations: 90. Truck stop sign violations: 39.<br>Fraction = <b>{39|90}</b>'},
+{ex:1,n:10,q:'The table shows the results of 75 baseball games played by a certain team, categorized by whether the team was considered the favorite (expected to win) in the game or the underdog (expected to lose). What fraction of the games in which the team was considered the underdog did the team win?',t:{h:['','Won','Lost','Total'],r:[['Underdog',10,35,45],['Favorite',25,5,30],['Total',35,40,75]]},ch:['{2|5}','{2|7}','{2|9}','{2|15}'],a:2,fm:['table'],sol:'Group = underdog games: 45. Won as underdog: 10.<br>{10|45} = <b>{2|9}</b>'},
+{ex:1,n:11,q:'A tank contains a total of <i>n</i> fish, of which <i>g</i> are guppies. If a fish is selected at random from the tank, what is the probability of selecting a fish that is <u>not</u> a guppy?',ch:['{n − g|g + n}','{n|g + n}','1 − {g|n − g}','1 − {g|n}'],a:3,fm:['comp'],sol:'P(guppy) = {g|n}, so P(not a guppy) = <b>1 − {g|n}</b>.'},
+{ex:1,n:12,q:'A manufacturer uses two assembly lines to produce refrigerator units. The table summarizes the results of a quality control test used to check for defective units. If a refrigerator unit that was checked during this test is selected at random, what is the probability that the unit was produced by assembly line A, given that the unit is defective?',t:{h:['','Defective','Not defective','Total'],r:[['Assembly line A','300','5,700','6,000'],['Assembly line B','500','3,500','4,000'],['Total','800','9,200','10,000']]},ch:['{1|20}','{3|8}','{3|5}','{5|8}'],a:1,fm:['cond'],sol:'"Given defective" means the group is the 800 defective units. 300 of those came from line A.<br>{300|800} = <b>{3|8}</b><br>Trap: {1|20} = {300|6000} answers the reverse question.'},
+{ex:1,n:13,q:'Data set A: 3, 5, 13, 15, 17, 17<br>Data set B: 5, 9, 13, 17, 21, 25<br><br>The lists give the values in data sets A and B. If a number is selected at random from data set A, what is the probability that the selected number is <u>not</u> a number in data set B?',ch:['{1|6}','{1|3}','{1|2}','{2|3}'],a:1,fm:['comp','basic'],sol:'Data set A has 6 values. The ones that are not in B: 3 and 15 (both 17s are in B).<br>P = {2|6} = <b>{1|3}</b>'},
+{ex:1,n:14,q:'The table summarizes 190 scarves sold at a store by price and material. If a wool scarf is selected at random from this store, what is the probability that the scarf has a price of at least 21 dollars? (Express your answer as a decimal or fraction, not as a percent.)',t:{h:['','$11–20','$21–30','$31+','Total'],r:[['Cashmere',9,14,28,51],['Wool',18,13,44,75],['Cotton',40,15,9,64],['Total',67,42,81,190]]},num:19/25,show:'19/25 or .76',fm:['cond'],sol:'Group = wool scarves: 75. At least $21: 13 + 44 = 57.<br>{57|75} = <b>{19|25}</b> = 0.76'},
+{ex:1,n:15,q:'The given table summarizes the distribution of 180 beverage items by type and sugar content, in grams. One of these beverage items will be selected at random. What is the probability of selecting a juice beverage, given that the beverage’s sugar content is no more than 30 grams?',t:{h:['','Less than 20 g','20–30 g','Greater than 30 g','Total'],r:[['Soda',17,35,43,95],['Juice',22,56,7,85],['Total',39,91,50,180]]},ch:['{7|50}','{13|30}','{3|5}','{78|85}'],a:2,fm:['cond'],sol:'No more than 30 g = first two columns: 39 + 91 = 130. Juice in those: 22 + 56 = 78.<br>{78|130} = <b>{3|5}</b>'},
+{ex:1,n:16,q:'In the figure shown, a circle with a radius of 4 inches has the same center as a circle with a radius of 6 inches. If a point within the figure is selected at random, what is the probability that the point is within the shaded region? (Express your answer as a decimal or fraction, not as a percent.)',fig:'ring',num:5/9,show:'5/9, .5555 or .5556',fm:['geo','circle'],sol:'Whole figure: π(6²) = 36π. Inner circle: π(4²) = 16π. Shaded ring: 36π − 16π = 20π.<br>P = {20π|36π} = <b>{5|9}</b> ≈ 0.5556'},
+{ex:1,n:17,q:'The table shows the results of a survey in which respondents were asked to specify their favorite ice cream flavor. If a respondent is selected at random, what is the probability that the respondent’s favorite flavor is cookies and cream, given that the respondent’s favorite flavor is neither vanilla nor coffee?',t:{h:['Favorite flavor','Percent'],r:[['Vanilla','28%'],['Chocolate','14%'],['Strawberry','24%'],['Cookies and cream','18%'],['Coffee','12%'],['Butter pecan','4%']]},ch:['{9|50}','{3|10}','{3|7}','{9|20}'],a:1,fm:['cond','pct'],sol:'Neither vanilla nor coffee: 100% − 28% − 12% = 60%. Cookies and cream: 18%.<br>{18|60} = <b>{3|10}</b>'},
+// ---------- Exercise 2 ----------
+{ex:2,n:1,q:'The table gives the distribution of residential buildings in a neighborhood by type and year of construction. One of these buildings will be selected at random. What is the probability of selecting a building that was constructed in 2015?',t:{h:['','2005','2010','2015','Total'],r:[['Single-family home',24,49,41,114],['Duplex',37,28,63,128],['Condominium',61,53,8,122],['Total',122,130,112,364]]},ch:['{41|364}','{4|13}','{61|182}','{4|9}'],a:1,fm:['table'],sol:'Built in 2015: 112 out of 364.<br>{112|364} = <b>{4|13}</b>'},
+{ex:2,n:2,q:'The given table summarizes the distribution of 100 items at a store by brand and availability. If one brand A item is selected at random, what is the probability that the selected item is in stock?',t:{h:['','In stock','Out of stock'],r:[['Brand A',12,21],['Brand B',18,14],['Brand C',11,24]]},ch:['{3|25}','{12|41}','{4|11}','{4|7}'],a:2,fm:['cond'],sol:'Group = brand A items: 12 + 21 = 33. In stock: 12.<br>{12|33} = <b>{4|11}</b>'},
+{ex:2,n:3,q:'In a group of 420 nurses, some specialize in pediatrics, some specialize in cardiac care, and the rest specialize in oncology. If one of these nurses is chosen at random, the probability of choosing a nurse who specializes in cardiac care is {2|7} and the probability of choosing a nurse who specializes in oncology is {15|28}. How many nurses in the group specialize in pediatrics?',num:75,show:'75',fm:['count'],sol:'Cardiac: {2|7} × 420 = 120. Oncology: {15|28} × 420 = 225.<br>Pediatrics: 420 − 120 − 225 = <b>75</b>'},
+{ex:2,n:4,q:'There are <i>h</i> jars of honey, <i>m</i> jars of mayonnaise, and <i>p</i> jars of peanut butter in a cupboard. If one of these jars is selected at random, which expression represents the probability of selecting either a jar of honey or a jar of peanut butter?',ch:['{h|h + p}','{h + p|h + p − m}','{h + p|h + m + p}','{h + p − m|h + m + p}'],a:2,fm:['basic','or'],sol:'Target: h + p jars. Total: h + m + p jars.<br>P = <b>{h + p|h + m + p}</b>'},
+{ex:2,n:5,q:'The table summarizes the results of a research study in which soil samples collected from two areas were tested for glyphosate contamination. If one of these soil samples is selected at random, what is the probability of selecting a soil sample that is contaminated with glyphosate?',t:{h:['','Number of soil samples','Percent contaminated with glyphosate'],r:[['Area 1',450,'8%'],['Area 2',550,'6%']]},ch:['0.067','0.069','0.070','0.072'],a:1,fm:['weighted','basic'],sol:'Area 1: 0.08 × 450 = 36. Area 2: 0.06 × 550 = 33. Contaminated: 69 of 1,000.<br>P = <b>0.069</b><br>Trap: averaging 8% and 6% to get 0.070 ignores that the areas have different sizes.'},
+{ex:2,n:6,q:'The table shows the results of a survey in which students at three colleges were asked whether they live on campus or off campus. If one of the students surveyed is selected at random, which of the following probabilities has the greatest value?',t:{h:['','Off campus','On campus','Total'],r:[['College A','335','689','1,024'],['College B','124','482','606'],['College C','596','274','870'],['Total','1,055','1,445','2,500']]},ch:['The probability that the student lives off campus, given that the student attends College C.','The probability that the student lives on campus, given that the student attends College C.','The probability that the student attends College C, given that the student lives off campus.','The probability that the student attends College C, given that the student lives on campus.'],a:0,fm:['cond'],sol:'A) {596|870} ≈ 0.685 &nbsp; B) {274|870} ≈ 0.315 &nbsp; C) {596|1055} ≈ 0.565 &nbsp; D) {274|1445} ≈ 0.190<br>The greatest is <b>A</b>.'},
+{ex:2,n:7,q:'A national conference invites scientists from certain research companies to speak on advancements in their field. The table summarizes the prior speaking experiences of scientists at two research companies that will be represented at the conference. A scientist from company A is randomly selected to be its representative at the conference, and a scientist from company B is randomly selected to be its representative. The probability that company A’s representative has spoken at conferences before is how much greater than the probability that company B’s representative has spoken at conferences before?',t:{cap:'Scientists at Companies A and B',h:['','Has spoken at conferences before','Has not spoken at conferences before'],r:[['Company A',40,80],['Company B',30,120]]},ch:['{2|15}','{1|4}','{3|10}','{1|3}'],a:0,fm:['cond'],sol:'Company A: {40|120} = {1|3}. Company B: {30|150} = {1|5}.<br>Difference: {1|3} − {1|5} = <b>{2|15}</b>'},
+{ex:2,n:8,q:'On Friday, a bakery produced 700 bagels per hour for the first 3 hours of operation and 300 bagels per hour for the remaining 5 hours of operation. If a bagel produced by the bakery on Friday is selected at random, what is the probability the bagel was produced during the first 4 hours of operation?',num:2/3,show:'2/3, .6666 or .6667',fm:['basic'],sol:'Total: 3 × 700 + 5 × 300 = 2,100 + 1,500 = 3,600.<br>First 4 hours: 3 hours at 700 + 1 hour at 300 = 2,400.<br>P = {2400|3600} = <b>{2|3}</b>'},
+{ex:2,n:9,q:'A new medical test is designed to give a positive indicator to a patient who has a certain virus and a negative indicator to a patient who does not. The table summarizes the results for 1,000 patients who have taken this test. Based on the table, what is the probability that the test gives the wrong indicator?',t:{h:['','Negative indicator','Positive indicator','Total'],r:[['Has virus','30','370','400'],['Does not have virus','550','50','600'],['Total','580','420','1,000']]},ch:['5%','8%','10%','12%'],a:1,fm:['basic','or'],sol:'Wrong = has virus but negative (30) + no virus but positive (50) = 80.<br>{80|1000} = <b>8%</b>'},
+{ex:2,n:10,q:'The table summarizes the distribution of age and favorite sport for 150 members of a country club. One of these members will be selected at random. What is the probability of selecting a member whose favorite sport is tennis, given that the member is at least 45 years of age? (Express your answer as a decimal or fraction, not as a percent.)',t:{h:['','Squash','Tennis','Golf','Total'],r:[['30–44 years',18,10,22,50],['45–59 years',11,14,25,50],['60+ years',21,26,3,50],['Total',50,50,50,150]]},num:0.4,show:'2/5 or .4',fm:['cond'],sol:'At least 45: 50 + 50 = 100 members. Tennis in those rows: 14 + 26 = 40.<br>{40|100} = <b>{2|5}</b> = 0.4'},
+{ex:2,n:11,q:'There are a total of 500 three-digit numbers from 101 to 600. If one of these numbers is chosen at random, what is the probability that the number is less than 301? (Express your answer as a decimal or fraction, not as a percent.)',num:0.4,show:'2/5 or .4',fm:['range','basic'],sol:'101 to 300: 300 − 101 + 1 = 200 numbers.<br>{200|500} = <b>{2|5}</b> = 0.4'},
+{ex:2,n:12,q:'At a certain school, each student was asked whether the school’s budget surplus should be spent on gym equipment or computers. The number of students who answered "computers" is 160. If a student at the school is selected at random, the probability of selecting a student who answered "gym equipment" is {1|3}. What is the total number of students at this school?',num:240,show:'240',fm:['comp','count'],sol:'P(computers) = 1 − {1|3} = {2|3}.<br>160 = {2|3} × total, so total = <b>240</b>.'},
+{ex:2,n:13,q:'A collection of books is organized into 7 stacks of paperback books and 9 stacks of hardcover books. Each stack of paperback books consists of 4 books published in 2010 and 6 books published in 2011. Each stack of hardcover books consists of 8 books published in 2010 and 8 books published in 2011. If a book from one of these stacks is selected at random, what is the probability of selecting a paperback book, given that the book was published in 2011?',ch:['{21|107}','{7|19}','{3|7}','{3|5}'],a:1,fm:['cond'],sol:'2011 paperbacks: 7 × 6 = 42. 2011 hardcovers: 9 × 8 = 72. All 2011 books: 114.<br>{42|114} = <b>{7|19}</b>'},
+{ex:2,n:14,q:'The figure shows a rectangle and a triangle. If a point within the figure is to be selected at random, how much greater is the probability of selecting a point in the shaded region than the probability of selecting a point in the unshaded region?',fig:'rect',ch:['{4|7}','{3|5}','{24|35}','{11|14}'],a:0,fm:['geo','rect','tri'],sol:'Rectangle: 10 × 7 = 70. Unshaded triangle: base 3 (on the left side), height 10 → ½ × 3 × 10 = 15. Shaded: 70 − 15 = 55.<br>{55|70} − {15|70} = {40|70} = <b>{4|7}</b>'},
+{ex:2,n:15,q:'A positive integer less than or equal to 125 is to be selected at random. What is the probability of selecting a two-digit number that is a multiple of 3? (Express your answer as a decimal or fraction, not as a percent.)',num:6/25,show:'6/25 or .24',fm:['mult','basic'],sol:'Two-digit multiples of 3 run from 12 to 99: ⌊99 ÷ 3⌋ − ⌊9 ÷ 3⌋ = 33 − 3 = 30.<br>{30|125} = <b>{6|25}</b> = 0.24'},
+{ex:2,n:16,q:'The table summarizes the distribution of participants in a health study by weight group. If a participant in this study is selected at random, what is the probability of selecting a participant who weighs at least 150 pounds, given that the participant weighs at least 110 pounds? (Express your answer as a decimal or fraction, not as a percent.)',t:{h:['Weight group','Percent'],r:[['Less than 110 pounds','10%'],['110–149 pounds','25%'],['150–175 pounds','47%'],['Greater than 175 pounds','18%']]},num:13/18,show:'13/18, .7222',fm:['cond'],sol:'At least 110: 25 + 47 + 18 = 90%. At least 150: 47 + 18 = 65%.<br>{65|90} = <b>{13|18}</b> ≈ 0.7222'},
+{ex:2,n:17,q:'A field inhabited by plants has a side with rich soil and a side with poor soil. The table summarizes the distribution of plant species, in percent, for each side. Twice as many plants inhabit the side with rich soil as the side with poor soil. If a laurel plant is selected at random from the field, what is the probability that the laurel plant inhabits the side with rich soil?',t:{h:['','Clover','Holly','Laurel','Privet','Total'],r:[['Poor soil','45%','25%','20%','10%','100%'],['Rich soil','20%','35%','15%','30%','100%']]},num:0.6,show:'3/5 or .6',fm:['weighted','cond'],sol:'Pick numbers: 100 plants on poor soil, 200 on rich soil.<br>Laurels: poor 0.20 × 100 = 20, rich 0.15 × 200 = 30.<br>{30|20 + 30} = <b>{3|5}</b> = 0.6'}
+];
+const SEEDS=[["Dilnoza Karimova",17,16],["Jasur Toshmatov",16,15],["Madina Rahimova",15,15],["Sardor Yusupov",14,13],["Malika Abdullayeva",13,12],["Bekzod Nazarov",12,11],["Shahzoda Ergasheva",11,10],["Otabek Qodirov",10,8],["Nilufar Saidova",14,null],["Azizbek Xolmatov",9,4]];
+
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fx=s=>s.replace(/\{([^|{}]+)\|([^{}]+)\}/g,(_,a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let setSel='ex1',list=[],i=0,res=[],given=[],picked=null,answered=false,reviewing=false;
+
+// tabs (phones)
+document.body.dataset.tab='practice';
+function tab(t){document.body.dataset.tab=t;$('#tPractice').setAttribute('aria-selected',t==='practice');$('#tBoard').setAttribute('aria-selected',t==='board');window.scrollTo({top:0})}
+$('#tPractice').onclick=()=>tab('practice');$('#tBoard').onclick=()=>tab('board');
+
+// start
+$('#nm').value=store.get('sat-name','');
+document.querySelectorAll('.set').forEach(b=>b.onclick=()=>{setSel=b.dataset.set;document.querySelectorAll('.set').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function begin(){
+  const n=$('#nm').value.trim();
+  if(!n){$('#nmErr').textContent='Type your name so it can go on the leaderboard.';$('#nm').focus();return}
+  $('#nmErr').textContent='';store.set('sat-name',n);
+  list=Q.filter(q=>setSel==='all'||'ex'+q.ex===setSel);i=0;res=[];given=[];reviewing=false;
+  show('quiz');renderQ();
+}
+$('#go').onclick=begin;$('#nm').onkeydown=e=>{if(e.key==='Enter')begin()};
+function show(id){for(const s of ['start','quiz','done'])$('#'+s).style.display=s===id?'block':'none';tab('practice')}
+
+// question
+function table(t){
+  const head=t.h.map(c=>`<th>${c}</th>`).join('');
+  const rows=t.r.map(r=>`<tr>${r.map((c,j)=>j===0?`<th scope="row">${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('');
+  return `<div class="scroll"><table class="tbl">${t.cap?`<caption>${t.cap}</caption>`:''}<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function tally(){const g=res.filter(x=>x===true).length,r=res.filter(x=>x===false).length;$('#tg').textContent='✓ '+g;$('#tr').textContent='✗ '+r}
+function renderQ(){
+  const q=list[i];picked=null;answered=false;
+  $('#qtag').textContent=`Exercise ${q.ex} · Q${q.n}`;
+  $('#qcount').textContent=reviewing?'Reviewing':`Question ${i+1} of ${list.length}`;
+  $('#barFill').style.width=(reviewing?100:i/list.length*100)+'%';
+  tally();
+  $('#qbody').innerHTML=(q.t?table(q.t):'')+(q.fig?fig[q.fig]:'')+`<p class="qtext">${fx(q.q)}</p>`;
+  $('#fl').innerHTML=q.fm.map(k=>`<div><dt>${F[k][0]}</dt><dd>${fx(F[k][1])}</dd></div>`).join('');
+  if(q.ch){
+    $('#ans').innerHTML=`<div class="choices">${q.ch.map((c,k)=>`<button class="ch" data-k="${k}" aria-pressed="false"><span class="k">${'ABCD'[k]}</span><span>${fx(c)}</span></button>`).join('')}</div>`;
+    document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+    $('#kbd').textContent='Tip: press A–D, then Enter';
+  }else{
+    $('#ans').innerHTML=`<div class="gi"><label class="lbl" for="gi">Your answer</label><input id="gi" class="field" inputmode="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="e.g. 3/5 or .6"><p>Fraction or decimal, like on the SAT.</p></div>`;
+    $('#gi').oninput=()=>{$('#check').disabled=!$('#gi').value.trim()};
+    $('#kbd').textContent='Tip: press Enter to check';
+  }
+  $('#check').disabled=true;$('#fb').className='fb';$('#fb').innerHTML='';
+  $('#check').hidden=false;$('#next').hidden=true;
+  $('#next').textContent=i===list.length-1?'See results →':'Next →';
+  $('#quit').textContent='Exit';
+  if(reviewing)lockIn(given[i],true);
+}
+function pick(k){if(answered)return;picked=k;document.querySelectorAll('.ch').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.k===k));$('#check').disabled=false}
+function parse(s){
+  s=String(s).replace(/\s/g,'').replace(',','.');
+  if(/^-?\d+\/\d+$/.test(s)){const[a,b]=s.split('/').map(Number);return b?a/b:NaN}
+  if(/^-?(\d+\.?\d*|\.\d+)$/.test(s))return Number(s);
+  return NaN;
+}
+function check(){
+  if(answered)return;
+  const q=list[i];let g;
+  if(q.ch){if(picked===null)return;g=picked}
+  else{g=$('#gi').value.trim();if(isNaN(parse(g))){$('#gi').focus();$('#fb').className='fb no';$('#fb').innerHTML='<h3>Enter a number</h3><p>Use a fraction like 3/5 or a decimal like .6.</p>';return}}
+  given[i]=g;lockIn(g,false);
+}
+function lockIn(g,review){
+  const q=list[i];let ok;
+  if(q.ch){
+    ok=g===q.a;
+    document.querySelectorAll('.ch').forEach(b=>{const k=+b.dataset.k;b.disabled=true;b.setAttribute('aria-pressed','false');if(k===q.a)b.classList.add('right');else if(k===g)b.classList.add('wrong')});
+  }else{
+    const v=parse(g);ok=Number.isInteger(q.num)?v===q.num:Math.abs(v-q.num)<6e-4;
+    const f=$('#gi');f.value=g;f.disabled=true;f.classList.add(ok?'right':'wrong');
+  }
+  answered=true;if(!review){res[i]=ok;tally();$('#barFill').style.width=((i+1)/list.length*100)+'%'}
+  const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
+  const head=ok?'Correct!':q.ch?`Not quite. The answer is ${'ABCD'[q.a]}.`:`Not quite. Accepted: ${q.show}.`;
+  fb.innerHTML=`<h3>${ok?'✓':'✗'} ${head}</h3><p>${fx(q.sol)}</p>`;
+  $('#check').hidden=true;$('#next').hidden=false;
+  if(review){$('#next').textContent='Back to results';$('#quit').textContent='Exit'}
+  fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('#check').onclick=check;
+$('#next').onclick=()=>{
+  if(reviewing){show('done');return}
+  if(i<list.length-1){i++;renderQ();$('#quiz').scrollIntoView({block:'start',behavior:'smooth'})}else finish();
+};
+$('#quit').onclick=()=>{if(reviewing){show('done');return}show('start')};
+document.addEventListener('keydown',e=>{
+  if($('#quiz').style.display!=='block'||e.target.tagName==='INPUT'&&e.key!=='Enter')return;
+  const k='abcd'.indexOf(e.key.toLowerCase());
+  if(k>=0&&list[i].ch&&!answered){pick(k);return}
+  if(e.key==='Enter'){e.preventDefault();if(!answered&&!$('#check').disabled)check();else if(answered)$('#next').click()}
+});
+
+// results
+async function finish(){
+  const right=res.filter(Boolean).length,n=list.length,p=Math.round(right/n*100);
+  $('#scoreN').textContent=right;$('#scoreD').textContent='of '+n;$('#ring').style.setProperty('--p',p);
+  $('#headline').textContent=p>=90?'Outstanding!':p>=70?'Strong work!':p>=50?'Good start!':'Keep going!';
+  $('#msg').textContent=p>=90?'You know your probability. Try the other set next.':p>=70?'Review the red ones and you’ll have it.':'Read the solutions for the ones you missed, then try again.';
+  $('#stOk').textContent=right;$('#stNo').textContent=n-right;$('#stPct').textContent=p+'%';
+  const groups=[1,2].map(ex=>({ex,idx:list.map((q,k)=>q.ex===ex?k:-1).filter(k=>k>=0)})).filter(g=>g.idx.length);
+  $('#chips').innerHTML=groups.map(g=>`${groups.length>1?`<div class="exl">Exercise ${g.ex}</div>`:''}<div class="chips">${g.idx.map(k=>`<button class="${res[k]?'ok':'no'}" data-k="${k}" aria-label="Exercise ${g.ex} question ${list[k].n}, ${res[k]?'correct':'missed'}">${list[k].n}</button>`).join('')}</div>`).join('');
+  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{reviewing=true;i=+b.dataset.k;show('quiz');renderQ()});
+  show('done');reviewing=false;
+  const sc={};for(const g of groups)sc['ex'+g.ex]=g.idx.filter(k=>res[k]).length;
+  const name=store.get('sat-name','Me');
+  const best=store.get('sat-best',{});for(const k in sc)best[k]=Math.max(best[k]??0,sc[k]);
+  best.name=name;best.at=Date.now();store.set('sat-best',best);
+  $('#saveMsg').textContent='Saving your score…';
+  const ok=await saveRemote(name,sc);
+  $('#saveMsg').textContent=ok?'Your score is on the club leaderboard.':'Couldn\u2019t reach the leaderboard. Your score is saved on this device.';
+  renderBoard();
+}
+$('#again').onclick=()=>{list=Q.filter(q=>setSel==='all'||'ex'+q.ex===setSel);i=0;res=[];given=[];reviewing=false;show('quiz');renderQ()};
+$('#other').onclick=()=>show('start');
+
+// leaderboard (Supabase)
+const SB_URL='https://iiyqkdjwxlnfqvlidbqr.supabase.co',SB_KEY='sb_publishable_yIB92RmTQv9U1EXUPX3_Ag_Rl6_fKEs';
+let sb=null,remote=null;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){sb=null}
+const key=s=>String(s||'').trim().toLowerCase();
+function rows(){
+  let r=remote?remote.map((d,k)=>({name:d.name,ex1:d.ex1,ex2:d.ex2,at:Date.parse(d.first_at)||k})):SEEDS.map((s,k)=>({name:s[0],ex1:s[1],ex2:s[2],at:k}));
+  const me=key(store.get('sat-name',''));const mine=store.get('sat-best',null);
+  const h=me&&r.find(x=>key(x.name)===me);
+  if(h)h.me=true;else if(mine&&(mine.ex1!=null||mine.ex2!=null))r.push({name:mine.name,ex1:mine.ex1,ex2:mine.ex2,at:mine.at,me:true});
+  r=r.filter(x=>typeof x.name==='string'&&x.name.trim());
+  r.forEach(x=>x.total=(Number(x.ex1)||0)+(Number(x.ex2)||0));
+  return r.sort((a,b)=>b.total-a.total||a.at-b.at);
+}
+const sv=v=>v==null?'–':esc(Number(v)||0);
+function renderBoard(){
+  $('#lb').innerHTML=rows().map((r,k)=>`<li class="${r.me?'me':''}"><span class="rk">${k+1}</span><span class="nm">${esc(r.name)}${r.me?' (you)':''}<span class="sp">Ex 1: ${sv(r.ex1)} · Ex 2: ${sv(r.ex2)}</span></span><span class="tot">${r.total}<small>/34</small></span></li>`).join('');
+}
+async function load(){
+  if(!sb){$('#lbNote').textContent='Live scores unavailable right now.';return}
+  const {data,error}=await sb.from('sat_leaderboard').select('name,ex1,ex2,total,first_at').order('total',{ascending:false}).order('first_at').limit(100);
+  if(error){$('#lbNote').textContent='Couldn’t reach live scores right now.';return}
+  remote=data&&data.length?data:null;$('#lbNote').textContent='Live · updates as club members finish';renderBoard();
+}
+async function saveRemote(name,sc){
+  if(!sb)return false;
+  const ins=Object.keys(sc).map(k=>({name,exercise:Number(k.slice(2)),score:sc[k]}));
+  const {error}=await sb.from('sat_scores').insert(ins);
+  if(error)return false;await load();return true;
+}
+renderBoard();load();
+setInterval(()=>{if(!document.hidden)load()},30000);
+try{sb&&sb.channel('sat-scores').on('postgres_changes',{event:'INSERT',schema:'public',table:'sat_scores'},()=>load()).subscribe()}catch(e){}
+}
+</script>
+</body>
+</html>
